@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Healthy Meal Planner - เข้าสู่ระบบ</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&family=Kanit:wght@400;500;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-green: #2E7D32;
+            --light-green: #4CAF50;
+            --emerald: #00C853;
+            --mint: #A5D6A7;
+            --sage: #81C784;
+            --forest: #1B5E20;
+            --lime: #8BC34A;
+            --teal: #26A69A;
+            --orange: #FF8A65;
+            
+            --gradient-primary: linear-gradient(135deg, #2E7D32 0%, #4CAF50 50%, #8BC34A 100%);
+            --gradient-secondary: linear-gradient(45deg, #00C853, #4CAF50);
+            --gradient-accent: linear-gradient(135deg, #26A69A, #81C784);
+            --gradient-bg: linear-gradient(135deg, #E8F5E8 0%, #C8E6C9 100%);
+            
+            --shadow-green: 0 10px 40px rgba(46, 125, 50, 0.15);
+            --shadow-heavy: 0 20px 60px rgba(46, 125, 50, 0.2);
+            --glow-green: 0 0 30px rgba(76, 175, 80, 0.3);
+            
+            --text-primary: #1B5E20;
+            --text-secondary: #2E7D32;
+            --text-muted: #689F38;
+            --white-soft: rgba(255, 255, 255, 0.95);
+            --error-color: #f44336;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background: var(--gradient-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Organic floating elements background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 15% 25%, rgba(76, 175, 80, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 85% 75%, rgba(139, 195, 74, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 45% 85%, rgba(129, 199, 132, 0.18) 0%, transparent 50%);
+            animation: organicFloat 30s ease-in-out infinite;
+            z-index: -2;
+        }
+
+        @keyframes organicFloat {
+            0%, 100% { transform: translateX(0px) translateY(0px) rotate(0deg) scale(1); }
+            25% { transform: translateX(20px) translateY(-30px) rotate(2deg) scale(1.05); }
+            50% { transform: translateX(-15px) translateY(-50px) rotate(-1deg) scale(0.95); }
+            75% { transform: translateX(-25px) translateY(-20px) rotate(1deg) scale(1.02); }
+        }
+
+        /* Floating leaves animation */
+        .leaf {
+            position: fixed;
+            color: rgba(76, 175, 80, 0.3);
+            font-size: 2rem;
+            animation: float 20s infinite linear;
+            z-index: -1;
+        }
+
+        @keyframes float {
+            0% { 
+                transform: translateY(100vh) translateX(-10px) rotate(0deg);
+                opacity: 0;
+            }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { 
+                transform: translateY(-100vh) translateX(10px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .container {
+            background: var(--white-soft);
+            backdrop-filter: blur(25px);
+            border-radius: 28px;
+            box-shadow: var(--shadow-heavy);
+            padding: 50px;
+            width: 100%;
+            max-width: 520px;
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(76, 175, 80, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-secondary);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .container:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-heavy), var(--glow-green);
+        }
+
+        .container:hover::before {
+            opacity: 1;
+        }
+
+        .app-logo {
+            font-size: 5rem;
+            margin-bottom: 15px;
+            background: var(--gradient-secondary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: pulse 2s infinite;
+            position: relative;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .app-title {
+            font-family: 'Kanit', sans-serif;
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .app-subtitle {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            margin-bottom: 40px;
+            font-weight: 400;
+            line-height: 1.5;
+        }
+
+        .form-container {
+            position: relative;
+        }
+
+        .form {
+            display: block;
+        }
+
+        .form.hidden {
+            display: none;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 18px 25px 18px 55px;
+            border: 2px solid rgba(76, 175, 80, 0.2);
+            border-radius: 16px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: rgba(232, 245, 232, 0.3);
+            backdrop-filter: blur(10px);
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--light-green);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(76, 175, 80, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .input-group i {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            margin-top: 15px;
+            font-size: 1.2rem;
+            transition: color 0.3s ease;
+        }
+
+        .input-group input:focus + i {
+            color: var(--light-green);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 20px;
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-top: 15px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 30px rgba(46, 125, 50, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(46, 125, 50, 0.4), var(--glow-green);
+        }
+
+        .btn:active {
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn.register-btn {
+            background: var(--gradient-accent);
+            box-shadow: 0 8px 30px rgba(38, 166, 154, 0.3);
+        }
+
+        .btn.register-btn:hover:not(:disabled) {
+            box-shadow: 0 15px 40px rgba(38, 166, 154, 0.4), 0 0 30px rgba(38, 166, 154, 0.3);
+        }
+
+        .link-section {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .link-section a {
+            color: var(--light-green);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .link-section a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -2px;
+            left: 50%;
+            background: var(--light-green);
+            transition: all 0.3s ease;
+        }
+
+        .link-section a:hover::after {
+            width: 100%;
+            left: 0;
+        }
+
+        .link-section a:hover {
+            color: var(--emerald);
+            text-shadow: 0 0 10px rgba(76, 175, 80, 0.3);
+        }
+
+        .toggle-section {
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 1px solid rgba(76, 175, 80, 0.2);
+            color: var(--text-secondary);
+        }
+
+        .toggle-section a {
+            color: var(--light-green);
+            text-decoration: none;
+            font-weight: 600;
+            margin-left: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-section a:hover {
+            color: var(--emerald);
+            text-shadow: 0 0 10px rgba(76, 175, 80, 0.3);
+        }
+
+        .features {
+            margin-top: 40px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            text-align: center;
+        }
+
+        .feature {
+            padding: 20px 15px;
+            background: linear-gradient(135deg, rgba(232, 245, 232, 0.6), rgba(200, 230, 201, 0.4));
+            border-radius: 20px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(76, 175, 80, 0.2);
+            backdrop-filter: blur(10px);
+            cursor: pointer;
+        }
+
+        .feature:hover {
+            transform: translateY(-8px) scale(1.05);
+            box-shadow: 0 15px 35px rgba(76, 175, 80, 0.25);
+            background: var(--gradient-secondary);
+            color: white;
+        }
+
+        .feature i {
+            font-size: 2.2rem;
+            color: var(--light-green);
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .feature:hover i {
+            transform: scale(1.2) rotate(10deg);
+            color: white;
+        }
+
+        .feature-text {
+            font-size: 14px;
+            color: var(--text-primary);
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        .feature:hover .feature-text {
+            color: white;
+        }
+
+        .form-title {
+            font-family: 'Kanit', sans-serif;
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 25px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .form-title i {
+            color: var(--light-green);
+            font-size: 1.8rem;
+        }
+
+        .password-strength {
+            margin-top: 5px;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .strength-weak { 
+            color: var(--error-color); 
+        }
+        .strength-medium { 
+            color: var(--orange); 
+        }
+        .strength-strong { 
+            color: var(--light-green); 
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 40px 25px;
+                margin: 10px;
+            }
+            
+            .app-title {
+                font-size: 2.2rem;
+            }
+            
+            .app-logo {
+                font-size: 4rem;
+            }
+            
+            .features {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .input-group input {
+                padding: 16px 22px 16px 50px;
+            }
+
+            .form-title {
+                font-size: 1.6rem;
+            }
+        }
+
+        /* Loading animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #ffffff;
+            animation: spin 1s ease-in-out infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Notification styles */
+        .notification {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            padding: 20px 25px;
+            border-radius: 16px;
+            color: white;
+            font-weight: 600;
+            z-index: 1000;
+            max-width: 400px;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .notification.success { 
+            background: var(--gradient-secondary);
+            box-shadow: 0 10px 30px rgba(76, 175, 80, 0.3);
+        }
+        .notification.error { 
+            background: linear-gradient(135deg, #f44336, #e57373);
+            box-shadow: 0 10px 30px rgba(244, 67, 54, 0.3);
+        }
+        .notification.info { 
+            background: linear-gradient(135deg, #2196F3, #64B5F6);
+            box-shadow: 0 10px 30px rgba(33, 150, 243, 0.3);
+        }
+
+        /* Input validation styles */
+        .input-group input.valid {
+            border-color: var(--light-green);
+            background: rgba(232, 245, 232, 0.5);
+        }
+
+        .input-group input.invalid {
+            border-color: var(--error-color);
+            background: rgba(255, 235, 238, 0.5);
+        }
+
+        .input-group input.invalid + i {
+            color: var(--error-color);
+        }
+
+        .input-group input.valid + i {
+            color: var(--light-green);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="app-logo">
+            <i class="fas fa-leaf"></i>
+        </div>
+        
+        <h1 class="app-title">Healthy Meal Planner</h1>
+        <p class="app-subtitle">แนะนำเมนูอาหารเพื่อสุขภาพจากวัตถุดิบในบ้านคุณ<br>เพื่อการใช้ชีวิตที่ดีและมีสุขภาพแข็งแรง</p>
+
+        <div class="form-container">
+            <!-- Login Form -->
+            <form id="loginForm" class="form" onsubmit="handleLogin(event)">
+                <h2 class="form-title">
+                    <i class="fas fa-sign-in-alt"></i>
+                    เข้าสู่ระบบ
+                </h2>
+                
+                <div class="input-group">
+                    <label for="loginEmail">อีเมล</label>
+                    <input type="email" id="loginEmail" name="email" placeholder="กรอกอีเมลของคุณ" required>
+                    <i class="fas fa-envelope"></i>
+                </div>
+
+                <div class="input-group">
+                    <label for="loginPassword">รหัสผ่าน</label>
+                    <input type="password" id="loginPassword" name="password" placeholder="กรอกรหัสผ่าน" required>
+                    <i class="fas fa-lock"></i>
+                </div>
+
+                <button type="submit" class="btn" id="loginBtn">
+                    <i class="fas fa-sign-in-alt"></i> เข้าสู่ระบบ
+                </button>
+
+                <div class="link-section">
+                    <a href="#" onclick="forgotPassword()">
+                        <i class="fas fa-key"></i> ลืมรหัสผ่าน?
+                    </a>
+                </div>
+
+                <div class="toggle-section">
+                    ยังไม่มีบัญชี? <a href="#" onclick="showRegister()">สมัครสมาชิกใหม่</a>
+                </div>
+            </form>
+
+            <!-- Register Form -->
+            <form id="registerForm" class="form hidden" onsubmit="handleRegister(event)">
+                <h2 class="form-title">
+                    <i class="fas fa-user-plus"></i>
+                    สมัครสมาชิก
+                </h2>
+                
+                <div class="input-group">
+                    <label for="fullName">ชื่อ-นามสกุล</label>
+                    <input type="text" id="fullName" name="fullName" placeholder="กรอกชื่อ-นามสกุล" required>
+                    <i class="fas fa-user"></i>
+                </div>
+
+                <div class="input-group">
+                    <label for="registerEmail">อีเมล</label>
+                    <input type="email" id="registerEmail" name="email" placeholder="กรอกอีเมลของคุณ" required>
+                    <i class="fas fa-envelope"></i>
+                </div>
+
+                <div class="input-group">
+                    <label for="phone">หมายเลขโทรศัพท์</label>
+                    <input type="tel" id="phone" name="phone" placeholder="กรอกหมายเลขโทรศัพท์" required>
+                    <i class="fas fa-phone"></i>
+                </div>
+
+                <div class="input-group">
+                    <label for="registerPassword">รหัสผ่าน</label>
+                    <input type="password" id="registerPassword" name="password" placeholder="สร้างรหัสผ่าน (อย่างน้อย 8 ตัวอักษร)" required minlength="8" oninput="checkPasswordStrength(this.value)">
+                    <i class="fas fa-lock"></i>
+                    <div id="passwordStrength" class="password-strength"></div>
+                </div>
+
+                <div class="input-group">
+                    <label for="confirmPassword">ยืนยันรหัสผ่าน</label>
+                    <input type="password" id="confirmPassword" name="confirmPassword" placeholder="ยืนยันรหัสผ่านอีกครั้ง" required>
+                    <i class="fas fa-lock"></i>
+                </div>
+
+                <button type="submit" class="btn register-btn" id="registerBtn">
+                    <i class="fas fa-user-plus"></i> สมัครสมาชิก
+                </button>
+
+                <div class="toggle-section">
+                    มีบัญชีอยู่แล้ว? <a href="#" onclick="showLogin()">เข้าสู่ระบบ</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="features">
+            <div class="feature">
+                <i class="fas fa-seedling"></i>
+                <div class="feature-text">อาหารเพื่อสุขภาพ</div>
+            </div>
+            <div class="feature">
+                <i class="fas fa-lightbulb"></i>
+                <div class="feature-text">แนะนำเมนูอัจฉริยะ</div>
+            </div>
+            <div class="feature">
+                <i class="fas fa-chart-pie"></i>
+                <div class="feature-text">คำนวณโภชนาการ</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+
+        // Create floating leaves animation
+        function createFloatingLeaves() {
+            const leafIcons = ['fas fa-leaf', 'fas fa-seedling', 'fab fa-envira'];
+            
+            for (let i = 0; i < 15; i++) {
+                const leaf = document.createElement('i');
+                leaf.className = 'leaf ' + leafIcons[Math.floor(Math.random() * leafIcons.length)];
+                leaf.style.left = Math.random() * 100 + '%';
+                leaf.style.animationDuration = Math.random() * 15 + 20 + 's';
+                leaf.style.animationDelay = Math.random() * 20 + 's';
+                leaf.style.fontSize = (Math.random() * 1.5 + 1) + 'rem';
+                document.body.appendChild(leaf);
+            }
+        }
+
+        // Form switching with smooth animation
+        function showRegister() {
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            
+            loginForm.style.animation = 'fadeOut 0.3s ease';
+            setTimeout(() => {
+                loginForm.classList.add('hidden');
+                registerForm.classList.remove('hidden');
+                registerForm.style.animation = 'fadeIn 0.3s ease';
+                animateFormSwitch();
+            }, 300);
+        }
+
+        function showLogin() {
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            
+            registerForm.style.animation = 'fadeOut 0.3s ease';
+            setTimeout(() => {
+                registerForm.classList.add('hidden');
+                loginForm.classList.remove('hidden');
+                loginForm.style.animation = 'fadeIn 0.3s ease';
+                animateFormSwitch();
+            }, 300);
+        }
+
+        function animateFormSwitch() {
+            const container = document.querySelector('.container');
+            container.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                container.style.transform = 'scale(1)';
+            }, 150);
+        }
+
+        // Password strength checker
+        function checkPasswordStrength(password) {
+            const strengthDiv = document.getElementById('passwordStrength');
+            let strength = 0;
+            let message = '';
+
+            if (password.length >= 8) strength++;
+            if (/[a-z]/.test(password)) strength++;
+            if (/[A-Z]/.test(password)) strength++;
+            if (/[0-9]/.test(password)) strength++;
+            if (/[^A-Za-z0-9]/.test(password)) strength++;
+
+            switch (strength) {
+                case 0:
+                case 1:
+                case 2:
+                    message = '🔴 รหัสผ่านอ่อน - ควรปรับปรุง';
+                    strengthDiv.className = 'password-strength strength-weak';
+                    break;
+                case 3:
+                case 4:
+                    message = '🟡 รหัสผ่านปานกลาง - ใช้ได้';
+                    strengthDiv.className = 'password-strength strength-medium';
+                    break;
+                case 5:
+                    message = '🟢 รหัสผ่านแข็งแรง - ยอดเยี่ยม!';
+                    strengthDiv.className = 'password-strength strength-strong';
+                    break;
+            }
+
+            strengthDiv.textContent = message;
+        }
+
+        // Enhanced login handler
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const loginBtn = document.getElementById('loginBtn');
+            
+            // Show loading
+            loginBtn.innerHTML = '<i class="fas fa-leaf"></i> กำลังเข้าสู่ระบบ <div class="loading"></div>';
+            loginBtn.disabled = true;
+            
+            setTimeout(() => {
+                if (email && password) {
+                    currentUser = {
+                        email: email,
+                        loginTime: new Date().toISOString(),
+                        isLoggedIn: true
+                    };
+                    
+                    showNotification('เข้าสู่ระบบสำเร็จ! ยินดีต้อนรับเข้าสู่ Healthy Meal Planner', 'success');
+                    
+                    setTimeout(() => {
+                        showNotification('กำลังเปลี่ยนหน้าไปยังหน้าหลัก...', 'info');
+                        // Change this URL to match your main page filename
+                        window.location.href = 'add.html'; // or whatever your main page is named
+                    }, 1500);
+                } else {
+                    showNotification('กรุณากรอกข้อมูลให้ครบถ้วน', 'error');
+                    loginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> เข้าสู่ระบบ';
+                    loginBtn.disabled = false;
+                }
+            }, 2000);
+        }
+
+        // Enhanced register handler
+        function handleRegister(event) {
+            event.preventDefault();
+            
+            const fullName = document.getElementById('fullName').value;
+            const email = document.getElementById('registerEmail').value;
+            const phone = document.getElementById('phone').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const registerBtn = document.getElementById('registerBtn');
+            
+            // Validation
+            if (password !== confirmPassword) {
+                showNotification('รหัสผ่านไม่ตรงกัน กรุณาตรวจสอบอีกครั้ง', 'error');
+                return;
+            }
+
+            if (password.length < 8) {
+                showNotification('รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร', 'error');
+                return;
+            }
+            
+            // Show loading
+            registerBtn.innerHTML = '<i class="fas fa-seedling"></i> กำลังสร้างบัญชี <div class="loading"></div>';
+            registerBtn.disabled = true;
+            
+            setTimeout(() => {
+                currentUser = {
+                    fullName: fullName,
+                    email: email,
+                    phone: phone,
+                    registrationTime: new Date().toISOString(),
+                    isLoggedIn: true
+                };
+                
+                showNotification('สมัครสมาชิกสำเร็จ! ยินดีต้อนรับสู่ครอบครัว Healthy Meal Planner', 'success');
+                
+                setTimeout(() => {
+                    showNotification('กำลังเปลี่ยนหน้าไปยังหน้าหลัก...', 'info');
+                    // Change this URL to match your main page filename  
+                    window.location.href = 'index.html'; // or whatever your main page is named
+                }, 2000);
+            }, 2500);
+        }
+
+        function forgotPassword() {
+            showNotification('ลิงก์สำหรับรีเซ็ตรหัสผ่านได้ถูกส่งไปยังอีเมลของคุณแล้ว', 'info');
+        }
+
+        function showNotification(message, type = 'info') {
+            // Remove existing notification
+            const existing = document.querySelector('.notification');
+            if (existing) {
+                existing.remove();
+            }
+            
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            
+            const icons = {
+                success: 'fas fa-check-circle',
+                error: 'fas fa-exclamation-triangle',
+                info: 'fas fa-info-circle'
+            };
+            
+            notification.innerHTML = `
+                <i class="${icons[type]}"></i>
+                ${message}
+            `;
+            
+            notification.style.animation = 'slideInRight 0.4s cubic-bezier(0.4, 0, 0.2, 1)';
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOutRight 0.4s cubic-bezier(0.4, 0, 0.2, 1)';
+                setTimeout(() => {
+                    if (document.body.contains(notification)) {
+                        document.body.removeChild(notification);
+                    }
+                }, 400);
+            }, 4000);
+        }
+
+        // Add CSS animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideInRight {
+                from {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+            
+            @keyframes slideOutRight {
+                from {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+                to {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+            }
+
+            @keyframes fadeIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(20px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            @keyframes fadeOut {
+                from {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+                to {
+                    opacity: 0;
+                    transform: translateY(-20px);
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Enhanced typewriter effect for title
+        document.addEventListener('DOMContentLoaded', function() {
+            createFloatingLeaves();
+            
+            const title = document.querySelector('.app-title');
+            const originalText = title.textContent;
+            title.textContent = '';
+            title.style.borderRight = '3px solid var(--light-green)';
+            
+            let i = 0;
+            const typeWriter = () => {
+                if (i < originalText.length) {
+                    title.textContent += originalText.charAt(i);
+                    i++;
+                    setTimeout(typeWriter, 120);
+                } else {
+                    // Remove cursor after typing is complete
+                    setTimeout(() => {
+                        title.style.borderRight = 'none';
+                    }, 1000);
+                }
+            };
+            
+            setTimeout(typeWriter, 1000);
+
+            // Add welcome message
+            setTimeout(() => {
+                showNotification('ยินดีต้อนรับสู่ Healthy Meal Planner! เริ่มต้นการใช้ชีวิตเพื่อสุขภาพกับเรา', 'success');
+            }, 3000);
+        });
+
+        // Enhanced form validation with real-time feedback
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('input', function() {
+                validateInput(this);
+            });
+
+            input.addEventListener('blur', function() {
+                validateInput(this);
+            });
+
+            input.addEventListener('focus', function() {
+                this.classList.remove('invalid');
+                if (this.value) {
+                    this.classList.add('valid');
+                }
+            });
+        });
+
+        function validateInput(input) {
+            const value = input.value.trim();
+            const type = input.type;
+            let isValid = true;
+
+            // Remove previous validation classes
+            input.classList.remove('valid', 'invalid');
+
+            if (input.hasAttribute('required') && !value) {
+                isValid = false;
+            } else if (value) {
+                switch (type) {
+                    case 'email':
+                        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                        isValid = emailRegex.test(value);
+                        break;
+                    case 'tel':
+                        const phoneRegex = /^[0-9]{9,10}$/;
+                        isValid = phoneRegex.test(value.replace(/\D/g, ''));
+                        break;
+                    case 'password':
+                        isValid = value.length >= 8;
+                        break;
+                    case 'text':
+                        if (input.id === 'fullName') {
+                            isValid = value.length >= 2 && /^[a-zA-Zก-ฮะ-์\s]+$/.test(value);
+                        }
+                        break;
+                }
+            }
+
+            // Special validation for confirm password
+            if (input.id === 'confirmPassword') {
+                const password = document.getElementById('registerPassword').value;
+                isValid = value === password && value.length >= 8;
+            }
+
+            // Apply validation classes
+            if (value) {
+                input.classList.add(isValid ? 'valid' : 'invalid');
+            }
+
+            return isValid;
+        }
+
+        // Phone number formatting
+        document.getElementById('phone')?.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length <= 10) {
+                if (value.length >= 6) {
+                    value = value.substring(0, 3) + '-' + value.substring(3, 6) + '-' + value.substring(6);
+                } else if (value.length >= 3) {
+                    value = value.substring(0, 3) + '-' + value.substring(3);
+                }
+            }
+            e.target.value = value;
+        });
+
+        // Add smooth scrolling effect when switching forms
+        function smoothScrollToTop() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+
+        // Add loading states and better UX
+        function setButtonLoading(button, isLoading, originalText) {
+            if (isLoading) {
+                button.disabled = true;
+                button.style.cursor = 'not-allowed';
+            } else {
+                button.disabled = false;
+                button.style.cursor = 'pointer';
+                button.innerHTML = originalText;
+            }
+        }
+
+        // Add keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Alt + L for login form
+            if (e.altKey && e.key === 'l') {
+                e.preventDefault();
+                if (!document.getElementById('loginForm').classList.contains('hidden')) {
+                    document.getElementById('loginEmail').focus();
+                } else {
+                    showLogin();
+                    setTimeout(() => document.getElementById('loginEmail').focus(), 400);
+                }
+            }
+            
+            // Alt + R for register form
+            if (e.altKey && e.key === 'r') {
+                e.preventDefault();
+                if (!document.getElementById('registerForm').classList.contains('hidden')) {
+                    document.getElementById('fullName').focus();
+                } else {
+                    showRegister();
+                    setTimeout(() => document.getElementById('fullName').focus(), 400);
+                }
+            }
+        });
+
+        // Add feature hover effects with descriptions
+        document.querySelectorAll('.feature').forEach((feature, index) => {
+            const descriptions = [
+                'เมนูอาหารที่คัดสรรแล้วเพื่อสุขภาพที่ดี',
+                'ระบบ AI ที่แนะนำเมนูตามวัตถุดิบที่คุณมี',
+                'คำนวณและติดตามคุณค่าทางโภชนาการ'
+            ];
+
+            feature.addEventListener('mouseenter', function() {
+                showNotification(descriptions[index], 'info');
+                setTimeout(() => {
+                    const notification = document.querySelector('.notification');
+                    if (notification) notification.remove();
+                }, 2000);
+            });
+        });
+
+        // Add form submission prevention for demo
+        document.querySelectorAll('form').forEach(form => {
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+            });
+        });
+    </script>
+</body>
+</html>

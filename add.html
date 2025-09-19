@@ -1,0 +1,1834 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Healthy Meal Planner - เพิ่มเมนูอาหาร</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&family=Kanit:wght@400;500;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-green: #2E7D32;
+            --light-green: #4CAF50;
+            --emerald: #00C853;
+            --mint: #A5D6A7;
+            --sage: #81C784;
+            --forest: #1B5E20;
+            --lime: #8BC34A;
+            --teal: #26A69A;
+            --orange: #FF8A65;
+            --purple: #BA68C8;
+            
+            --gradient-primary: linear-gradient(135deg, #2E7D32 0%, #4CAF50 50%, #8BC34A 100%);
+            --gradient-secondary: linear-gradient(45deg, #00C853, #4CAF50);
+            --gradient-accent: linear-gradient(135deg, #26A69A, #81C784);
+            --gradient-bg: linear-gradient(135deg, #E8F5E8 0%, #C8E6C9 100%);
+            
+            --shadow-green: 0 10px 40px rgba(46, 125, 50, 0.15);
+            --shadow-heavy: 0 20px 60px rgba(46, 125, 50, 0.2);
+            --glow-green: 0 0 30px rgba(76, 175, 80, 0.3);
+            
+            --text-primary: #1B5E20;
+            --text-secondary: #2E7D32;
+            --text-muted: #689F38;
+            --white-soft: rgba(255, 255, 255, 0.95);
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background: var(--gradient-primary);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Organic floating elements background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 15% 25%, rgba(76, 175, 80, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 85% 75%, rgba(139, 195, 74, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 45% 85%, rgba(129, 199, 132, 0.12) 0%, transparent 50%);
+            animation: organicFloat 30s ease-in-out infinite;
+            z-index: -2;
+        }
+
+        @keyframes organicFloat {
+            0%, 100% { transform: translateX(0px) translateY(0px) rotate(0deg) scale(1); }
+            25% { transform: translateX(20px) translateY(-30px) rotate(2deg) scale(1.05); }
+            50% { transform: translateX(-15px) translateY(-50px) rotate(-1deg) scale(0.95); }
+            75% { transform: translateX(-25px) translateY(-20px) rotate(1deg) scale(1.02); }
+        }
+
+        .navbar {
+            background: var(--white-soft);
+            backdrop-filter: blur(25px);
+            border-radius: 24px;
+            padding: 20px 35px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-green), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(76, 175, 80, 0.1);
+        }
+
+        .navbar .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: 'Kanit', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .navbar .logo i {
+            font-size: 2rem;
+            background: var(--gradient-secondary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .navbar .nav-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .navbar .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            font-weight: 500;
+        }
+
+        .navbar .user-info span {
+            color: var(--text-secondary);
+            padding: 8px 16px;
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.1), rgba(139, 195, 74, 0.05));
+            border-radius: 25px;
+            border: 1px solid rgba(76, 175, 80, 0.2);
+        }
+
+        .navbar .logout-btn {
+            background: linear-gradient(135deg, #FF6B6B, #FF8A80);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        .navbar .logout-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+        }
+
+        /* Toggle buttons */
+        .view-toggle {
+            display: flex;
+            background: rgba(76, 175, 80, 0.1);
+            border-radius: 20px;
+            padding: 4px;
+            gap: 2px;
+        }
+
+        .toggle-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            background: transparent;
+            color: var(--text-muted);
+        }
+
+        .toggle-btn.active {
+            background: var(--gradient-secondary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+        }
+
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            max-width: 1500px;
+            margin: 0 auto;
+        }
+
+        .main-container.full-width {
+            grid-template-columns: 1fr;
+        }
+
+        .panel {
+            background: var(--white-soft);
+            backdrop-filter: blur(25px);
+            border-radius: 28px;
+            padding: 35px;
+            box-shadow: var(--shadow-heavy), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(76, 175, 80, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-secondary);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .panel:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-heavy), var(--glow-green), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+        }
+
+        .panel:hover::before {
+            opacity: 1;
+        }
+
+        .panel-title {
+            font-family: 'Kanit', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            justify-content: space-between;
+        }
+
+        .panel-title i {
+            font-size: 2.2rem;
+            background: var(--gradient-secondary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .panel-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            background: rgba(76, 175, 80, 0.1);
+            border: 1px solid rgba(76, 175, 80, 0.2);
+            color: var(--light-green);
+            padding: 8px 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            background: var(--light-green);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Filter and Sort Controls */
+        .controls-section {
+            background: linear-gradient(135deg, rgba(232, 245, 232, 0.4), rgba(200, 230, 201, 0.2));
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(76, 175, 80, 0.15);
+        }
+
+        .filter-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .filter-select {
+            background: white;
+            border: 2px solid rgba(76, 175, 80, 0.2);
+            border-radius: 12px;
+            padding: 8px 12px;
+            font-size: 13px;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--light-green);
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+        }
+
+        /* Quick ingredients with categories */
+        .quick-ingredients {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(232, 245, 232, 0.4), rgba(200, 230, 201, 0.2));
+            border-radius: 20px;
+            border: 1px solid rgba(76, 175, 80, 0.15);
+        }
+
+        .ingredient-category {
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        .category-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .category-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .quick-ingredient {
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.1), rgba(139, 195, 74, 0.05));
+            color: var(--text-secondary);
+            padding: 8px 16px;
+            border-radius: 25px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid rgba(76, 175, 80, 0.2);
+        }
+
+        .quick-ingredient:hover {
+            background: var(--gradient-secondary);
+            color: white;
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 20px rgba(76, 175, 80, 0.3);
+        }
+
+        .ingredients-input {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .ingredients-input input {
+            flex: 1;
+            padding: 16px 20px;
+            border: 2px solid rgba(76, 175, 80, 0.2);
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            background: rgba(232, 245, 232, 0.3);
+            color: var(--text-primary);
+        }
+
+        .ingredients-input input:focus {
+            outline: none;
+            border-color: var(--light-green);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(76, 175, 80, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .add-ingredient-btn {
+            background: var(--gradient-secondary);
+            color: white;
+            border: none;
+            padding: 16px 24px;
+            border-radius: 16px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.3);
+        }
+
+        .add-ingredient-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 30px rgba(76, 175, 80, 0.4);
+        }
+
+        .ingredients-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 25px;
+            min-height: 60px;
+            padding: 15px;
+            background: linear-gradient(135deg, rgba(232, 245, 232, 0.2), rgba(255, 255, 255, 0.1));
+            border-radius: 16px;
+            border: 2px dashed rgba(76, 175, 80, 0.3);
+        }
+
+        .ingredient-tag {
+            background: var(--gradient-accent);
+            color: white;
+            padding: 10px 18px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 15px rgba(38, 166, 154, 0.3);
+        }
+
+        .ingredient-tag:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(38, 166, 154, 0.4);
+        }
+
+        .ingredient-tag .remove-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            padding: 6px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .ingredient-tag .remove-btn:hover {
+            background: rgba(244, 67, 54, 0.8);
+            transform: scale(1.2);
+        }
+
+        .generate-btn {
+            width: 100%;
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            padding: 20px;
+            border-radius: 20px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 30px rgba(46, 125, 50, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .generate-btn:hover:not(:disabled) {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(46, 125, 50, 0.4), var(--glow-green);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            background: linear-gradient(135deg, #BDBDBD, #9E9E9E);
+        }
+
+        .recipes-container {
+            max-height: 700px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .recipes-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .recipes-container::-webkit-scrollbar-track {
+            background: rgba(76, 175, 80, 0.1);
+            border-radius: 10px;
+        }
+
+        .recipes-container::-webkit-scrollbar-thumb {
+            background: var(--gradient-secondary);
+            border-radius: 10px;
+        }
+
+        .recipe-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(232, 245, 232, 0.4));
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-left: 6px solid var(--light-green);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(46, 125, 50, 0.1);
+            overflow: hidden;
+        }
+
+        .recipe-card:hover {
+            transform: translateX(8px) translateY(-5px);
+            box-shadow: 0 20px 50px rgba(46, 125, 50, 0.2), var(--glow-green);
+        }
+
+        .recipe-title {
+            font-family: 'Kanit', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            justify-content: space-between;
+        }
+
+        .recipe-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .recipe-action-btn {
+            background: rgba(76, 175, 80, 0.1);
+            border: none;
+            color: var(--light-green);
+            padding: 8px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 14px;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .recipe-action-btn:hover {
+            background: var(--light-green);
+            color: white;
+            transform: scale(1.2);
+        }
+
+        .recipe-action-btn.favorite.active {
+            background: rgba(255, 107, 107, 0.2);
+            color: #FF6B6B;
+        }
+
+        .recipe-meta {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 18px;
+            font-size: 14px;
+            font-weight: 500;
+            flex-wrap: wrap;
+        }
+
+        .recipe-meta span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-muted);
+            background: rgba(76, 175, 80, 0.1);
+            padding: 6px 12px;
+            border-radius: 15px;
+        }
+
+        .recipe-description {
+            color: var(--text-secondary);
+            line-height: 1.7;
+            margin-bottom: 20px;
+            font-weight: 400;
+        }
+
+        .recipe-nutrition {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid rgba(76, 175, 80, 0.1);
+        }
+
+        .nutrition-item {
+            text-align: center;
+            padding: 15px 10px;
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.1), rgba(139, 195, 74, 0.05));
+            border-radius: 16px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(76, 175, 80, 0.15);
+            cursor: pointer;
+        }
+
+        .nutrition-item:hover {
+            transform: translateY(-3px) scale(1.05);
+            background: var(--gradient-secondary);
+            color: white;
+        }
+
+        .nutrition-value {
+            font-weight: 700;
+            font-size: 18px;
+            color: var(--light-green);
+            margin-bottom: 4px;
+            transition: color 0.3s ease;
+        }
+
+        .nutrition-item:hover .nutrition-value {
+            color: white;
+        }
+
+        .nutrition-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: color 0.3s ease;
+        }
+
+        .nutrition-item:hover .nutrition-label {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 60px 40px;
+            font-style: italic;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: rgba(76, 175, 80, 0.3);
+            animation: emptyFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes emptyFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .loading {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 60px;
+            font-size: 18px;
+            color: var(--light-green);
+            font-weight: 600;
+        }
+
+        .loading i {
+            animation: loadingSpin 1.5s linear infinite;
+            margin-bottom: 15px;
+            font-size: 3rem;
+        }
+
+        @keyframes loadingSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Modal Styles */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--white-soft);
+            border-radius: 24px;
+            padding: 40px;
+            max-width: 90%;
+            max-height: 90%;
+            overflow-y: auto;
+            box-shadow: var(--shadow-heavy);
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: color 0.3s ease;
+        }
+
+        .modal-close:hover {
+            color: var(--text-primary);
+        }
+
+        /* Shopping List Styles */
+        .shopping-list {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 2px solid rgba(76, 175, 80, 0.1);
+        }
+
+        .shopping-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(76, 175, 80, 0.1);
+        }
+
+        .shopping-item:last-child {
+            border-bottom: none;
+        }
+
+        .shopping-checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--light-green);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .shopping-checkbox.checked {
+            background: var(--light-green);
+            position: relative;
+        }
+
+        .shopping-checkbox.checked::after {
+            content: '✓';
+            color: white;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .panel {
+                padding: 25px 20px;
+            }
+            
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .recipe-nutrition {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .filter-controls {
+                justify-content: center;
+            }
+            
+            .recipe-meta {
+                flex-direction: column;
+                gap: 8px;
+            }
+        }
+
+        /* Notification styles */
+        .notification {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            padding: 20px 25px;
+            border-radius: 16px;
+            color: white;
+            font-weight: 600;
+            z-index: 1000;
+            max-width: 400px;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slideInRight 0.3s ease-out;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .notification.success { 
+            background: var(--gradient-secondary);
+            box-shadow: 0 10px 30px rgba(76, 175, 80, 0.3);
+        }
+        .notification.error { 
+            background: linear-gradient(135deg, #f44336, #e57373);
+            box-shadow: 0 10px 30px rgba(244, 67, 54, 0.3);
+        }
+        .notification.info { 
+            background: linear-gradient(135deg, #2196F3, #64B5F6);
+            box-shadow: 0 10px 30px rgba(33, 150, 243, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="logo">
+            <i class="fas fa-leaf"></i>
+            Healthy Meal Planner
+        </div>
+        <div class="nav-controls">
+            <div class="view-toggle">
+                <button class="toggle-btn active" onclick="toggleView('split')">
+                    <i class="fas fa-columns"></i> แยกหน้า
+                </button>
+                <button class="toggle-btn" onclick="toggleView('full')">
+                    <i class="fas fa-expand"></i> เต็มจอ
+                </button>
+            </div>
+            <div class="user-info">
+                <span><i class="fas fa-user-circle"></i> ยินดีต้อนรับ, ผู้ใช้งาน!</span>
+                <button class="logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> ออกจากระบบ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-container" id="mainContainer">
+        <!-- Left Panel - Add Ingredients -->
+        <div class="panel">
+            <h2 class="panel-title">
+                <span><i class="fas fa-seedling"></i> เพิ่มวัตถุดิบในบ้าน</span>
+                <div class="panel-actions">
+                    <button class="action-btn" onclick="clearAllIngredients()" title="ล้างวัตถุดิบทั้งหมด">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                    <button class="action-btn" onclick="saveIngredientsList()" title="บันทึกรายการ">
+                        <i class="fas fa-save"></i>
+                    </button>
+                </div>
+            </h2>
+            
+            <!-- Filter Controls -->
+            <div class="controls-section">
+                <div class="filter-controls">
+                    <div class="filter-group">
+                        <label>ประเภทอาหาร:</label>
+                        <select class="filter-select" id="mealTypeFilter" onchange="filterRecipes()">
+                            <option value="all">ทั้งหมด</option>
+                            <option value="main">จานหลัก</option>
+                            <option value="soup">ซุป/แกง</option>
+                            <option value="salad">สลัด</option>
+                            <option value="snack">ขนม/ของว่าง</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>ระดับความยาก:</label>
+                        <select class="filter-select" id="difficultyFilter" onchange="filterRecipes()">
+                            <option value="all">ทั้งหมด</option>
+                            <option value="ง่าย">ง่าย</option>
+                            <option value="ปานกลาง">ปานกลาง</option>
+                            <option value="ยาก">ยาก</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>เวลาทำอาหาร:</label>
+                        <select class="filter-select" id="timeFilter" onchange="filterRecipes()">
+                            <option value="all">ทั้งหมด</option>
+                            <option value="quick">เร็ว (< 15 นาที)</option>
+                            <option value="medium">ปานกลาง (15-30 นาที)</option>
+                            <option value="slow">ช้า (> 30 นาที)</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>เรียงตาม:</label>
+                        <select class="filter-select" id="sortFilter" onchange="filterRecipes()">
+                            <option value="relevance">ความเกี่ยวข้อง</option>
+                            <option value="time">เวลาทำอาหาร</option>
+                            <option value="calories">แคลอรี่</option>
+                            <option value="protein">โปรตีน</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick ingredients with categories -->
+            <div class="quick-ingredients">
+                <div class="ingredient-category">
+                    <div class="category-title">
+                        <i class="fas fa-drumstick-bite"></i> เนื้อสัตว์ & โปรตีน
+                    </div>
+                    <div class="category-items">
+                        <div class="quick-ingredient" onclick="addQuickIngredient('ไก่')">🐔 ไก่</div>
+                        <div class="quick-ingredient" onclick="addQuickIngredient('หมู')">🐷 หมู</div>
+                        <div class="quick-ingredient" onclick="addQuickIngredient('ปลา')">🐟 ปลา</div>
+                        <div class="quick-ingredient" onclick="addQuickIngredient('ไข่')">🥚 ไข่</div>
+                        <div class="quick-ingredient" onclick="addQuickIngredient('กุ้ง')">🦐 กุ้ง</div>
+                        <div class="quick-ingredient" onclick="addQuickIngredient('เต้าหู้')">🧈 เต้าหู้</div>
+                    </div>
+                </div>
+                
+                <div class="ingredient-category">
+                    <div class="category-title">
+                        <i class="fas fa-leaf"></i> ผักและสมุนไพร
+                    </div>
+                    <div class="category-items">
+                        <div class="quick-ingredient" onclick="addQuickIngredient('ผัก')">🥬 ผักรวม</div>
+                        <div class="quick-ingredient" onclick="addQuickIngredient('มะเขือเทศ')">🍅 มะเขือเทศ</div>
+                        <div class="quick-ingredient" onclick="addQuickIngredient('หอมใหญ่')">🧅 หอมใหญ่</div>
+                        <div class="quick-ingredient" onclick="addQuickIngredient('กระเทียม')">🧄 กระเทียม</div>
+                        <div class="quick-ingredient" onclick="addQuickIngredient('แครอท')">🥕 แครอท</div>
+                        <div class="quick-ingredient" onclick="addQuickIngredient('เห็ด')">🍄 เห็ด</div>
+                    </div>
+                </div>
+                
+                <div class="ingredient-category">
+                    <div class="category-title">
+                        <i class="fas fa-seedling"></i> คาร์โบไฮเดรต
+                    </div>
+                    <div class="category-items">
+                        <div class="quick-ingredient" onclick="addQuickIngredient('ข้าว')">🌾 ข้าว</div>
+                        <div class="quick-ingredient" onclick="addQuickIngredient('ข้าวโพด')">🌽 ข้าวโพด</div>
+                        <div class="quick-ingredient" onclick="addQuickIngredient('เส้น')">🍜 เส้น</div>
+                        <div class="quick-ingredient" onclick="addQuickIngredient('มันฝรั่ง')">🥔 มันฝรั่ง</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="ingredients-section">
+                <div class="ingredients-input">
+                    <input type="text" id="ingredientInput" placeholder="เพิ่มวัตถุดิบ เช่น ไก่, ข้าว, ผัก" onkeypress="handleEnterKey(event)">
+                    <button class="add-ingredient-btn" onclick="addIngredient()">
+                        <i class="fas fa-plus"></i> เพิ่ม
+                    </button>
+                </div>
+
+                <div class="ingredients-list" id="ingredientsList">
+                    <!-- วัตถุดิบที่เพิ่มจะแสดงที่นี่ -->
+                </div>
+
+                <button class="generate-btn" id="generateBtn" onclick="generateRecipes()">
+                    <i class="fas fa-magic"></i> แนะนำเมนูอาหาร
+                </button>
+            </div>
+        </div>
+
+        <!-- Right Panel - Recipe Suggestions -->
+        <div class="panel">
+            <h2 class="panel-title">
+                <span><i class="fas fa-lightbulb"></i> เมนูแนะนำ</span>
+                <div class="panel-actions">
+                    <button class="action-btn" onclick="showFavorites()" title="รายการโปรด">
+                        <i class="fas fa-heart"></i>
+                    </button>
+                    <button class="action-btn" onclick="generateShoppingList()" title="รายการซื้อของ">
+                        <i class="fas fa-shopping-cart"></i>
+                    </button>
+                    <button class="action-btn" onclick="exportRecipes()" title="ส่งออกสูตร">
+                        <i class="fas fa-download"></i>
+                    </button>
+                </div>
+            </h2>
+            
+            <div class="recipes-container" id="recipesContainer">
+                <div class="empty-state">
+                    <i class="fas fa-utensils"></i>
+                    <p>เพิ่มวัตถุดิบของคุณแล้วกดปุ่ม "แนะนำเมนูอาหาร"</p>
+                    <p style="margin-top: 10px; font-size: 14px; color: var(--sage);">เพื่อค้นหาสูตรอาหารเพื่อสุขภาพที่เหมาะสมกับวัตถุดิบในบ้านคุณ</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recipe Detail Modal -->
+    <div class="modal" id="recipeModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+            <div id="recipeDetail"></div>
+        </div>
+    </div>
+
+    <!-- Shopping List Modal -->
+    <div class="modal" id="shoppingModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+            <h3 style="margin-bottom: 20px; color: var(--text-primary);">
+                <i class="fas fa-shopping-cart"></i> รายการซื้อของ
+            </h3>
+            <div id="shoppingList"></div>
+        </div>
+    </div>
+
+    <script>
+        let ingredients = [];
+        let favoriteRecipes = [];
+        let currentRecipes = [];
+        let allRecipes = [];
+
+        // ข้อมูลเมนูตัวอย่าง (เพิ่มเติม)
+        const sampleRecipes = [
+            {
+                id: 1,
+                title: "ข้าวผัดไก่ใส่ผัก",
+                cookTime: "15 นาที",
+                difficulty: "ง่าย",
+                servings: "2 คน",
+                type: "main",
+                description: "ข้าวผัดไก่สุขภาพใส่ผักรวมมิตรที่อุดมไปด้วยโปรตีนและใยอาหาร เหมาะสำหรับมื้อเที่ยง ปรุงรสธรรมชาติไม่ใส่ผงชูรส",
+                ingredients: ["ข้าว", "ไก่", "ผัก"],
+                nutrition: {
+                    calories: 380,
+                    protein: 25,
+                    carbs: 45,
+                    fat: 12
+                },
+                instructions: [
+                    "เตรียมไก่สับหยาบ ปรุงรสด้วยซีอิ๊วขาว พริกไทย",
+                    "ผัดไก่ให้สุกใส่ผักตามชอบ",
+                    "ใส่ข้าวสวยผัดให้เข้ากัน",
+                    "ปรุงรสด้วยซีอิ๊วขาว น้ำตาลเล็กน้อย"
+                ],
+                tags: ["โปรตีน", "คาร์โบไฮเดรต", "ผัก"]
+            },
+            {
+                id: 2,
+                title: "ต้มยำไก่น้ำใส",
+                cookTime: "20 นาที",
+                difficulty: "ปานกลาง",
+                servings: "3 คน",
+                type: "soup",
+                description: "ต้มยำไก่รสจัดจ้านแบบไทยแท้ ไม่ใส่น้ำมัน ต่ำแคลอรี่ อุดมไปด้วยสมุนไพรไทย ช่วยเสริมภูมิคุ้มกันและย่อยง่าย",
+                ingredients: ["ไก่", "มะเขือเทศ", "หอมใหญ่"],
+                nutrition: {
+                    calories: 180,
+                    protein: 28,
+                    carbs: 8,
+                    fat: 4
+                },
+                instructions: [
+                    "ต้มน้ำใส่ข่า ตะไคร้ ใบมะกรูด",
+                    "ใส่ไก่ต้มจนสุก",
+                    "ใส่มะเขือเทศ หอมใหญ่ เห็ด",
+                    "ปรุงรสด้วยน้ำปลา น้ำมะนาว พริกขี้หนู"
+                ],
+                tags: ["โปรตีน", "ต่ำแคลอรี่", "สมุนไพร"]
+            },
+            {
+                id: 3,
+                title: "ไข่เจียวผักโขม",
+                cookTime: "10 นาที",
+                difficulty: "ง่าย",
+                servings: "1 คน",
+                type: "main",
+                description: "ไข่เจียวผักโขมสุขภาพ อุดมไปด้วยเหล็ก โฟเลต และโปรตีนคุณภาพสูง ช่วยเสริมสร้างเลือดและบำรุงสมอง",
+                ingredients: ["ไข่", "ผัก"],
+                nutrition: {
+                    calories: 220,
+                    protein: 18,
+                    carbs: 3,
+                    fat: 15
+                },
+                instructions: [
+                    "ล้างผักโขมให้สะอาด หั่นหยาบ",
+                    "ตีไข่ใส่ผักโขม เติมเกลือเล็กน้อย",
+                    "ใส่น้ำมันเล็กน้อยในกะทะ",
+                    "เทไข่ลงผัดจนสุก"
+                ],
+                tags: ["โปรตีน", "เหล็ก", "ง่าย"]
+            },
+            {
+                id: 4,
+                title: "หมูผัดข้าวโพดอ่อน",
+                cookTime: "12 นาที",
+                difficulty: "ง่าย",
+                servings: "2 คน",
+                type: "main",
+                description: "หมูสันในผัดข้าวโพดอ่อน หวานหอม อุดมไปด้วยใยอาหารและโปรตีน ช่วยให้อิ่มท้องนานและดีต่อระบบย่อยอาหาร",
+                ingredients: ["หมู", "ข้าวโพด", "กระเทียม"],
+                nutrition: {
+                    calories: 320,
+                    protein: 22,
+                    carbs: 25,
+                    fat: 14
+                },
+                instructions: [
+                    "หั่นหมูสันในเป็นชิ้นบาง",
+                    "ผัดกระเทียมให้หอม",
+                    "ใส่หมูผัดจนสุก",
+                    "ใส่ข้าวโพดอ่อน ผัดให้เข้ากัน"
+                ],
+                tags: ["โปรตีน", "ใยอาหาร", "หวาน"]
+            },
+            {
+                id: 5,
+                title: "ปลานึ่งมะนาว",
+                cookTime: "18 นาที",
+                difficulty: "ง่าย",
+                servings: "2 คน",
+                type: "main",
+                description: "ปลานึ่งมะนาวสูตรสุขภาพ รสเปรื้อว อุดมไปด้วยโอเมก้า 3 และโปรตีนคุณภาพสูง ดีต่อสมองและหัวใจ",
+                ingredients: ["ปลา", "กระเทียม", "หอมใหญ่"],
+                nutrition: {
+                    calories: 250,
+                    protein: 35,
+                    carbs: 5,
+                    fat: 8
+                },
+                instructions: [
+                    "เตรียมปลาล้างให้สะอาด",
+                    "โรยกระเทียม หอมใหญ่ พริกขี้หนู",
+                    "นึ่งปลาประมาณ 15 นาที",
+                    "ราดด้วยน้ำมะนาว ใส่ผักชี"
+                ],
+                tags: ["โอเมก้า3", "โปรตีน", "หัวใจ"]
+            },
+            {
+                id: 6,
+                title: "สลัดผักมิกซ์",
+                cookTime: "8 นาที",
+                difficulty: "ง่าย",
+                servings: "1 คน",
+                type: "salad",
+                description: "สลัดผักสดรวมมิตรแต่งด้วยน้ำสลัดโยเกิร์ต สดชื่น อุดมไปด้วยวิตามินและเกลือแร่ ช่วยดีท็อกซ์และบำรุงผิว",
+                ingredients: ["ผัก", "มะเขือเทศ", "ข้าวโพด"],
+                nutrition: {
+                    calories: 120,
+                    protein: 8,
+                    carbs: 15,
+                    fat: 3
+                },
+                instructions: [
+                    "ล้างผักใส่จานสลัด",
+                    "หั่นมะเขือเทศเป็นชิ้น",
+                    "ใส่ข้าวโพดต้ม",
+                    "ราดด้วยน้ำสลัดโยเกิร์ต"
+                ],
+                tags: ["วิตามิน", "ดีท็อกซ์", "ผิว"]
+            },
+            {
+                id: 7,
+                title: "แกงเห็ดใส่แครอท",
+                cookTime: "25 นาที",
+                difficulty: "ปานกลาง",
+                servings: "3 คน",
+                type: "soup",
+                description: "แกงเห็ดใส่แครอทสูตรเจ รสชาติหอมหวานจากผักธรรมชาติ อุดมไปด้วยเบต้าแคโรทีนและใยอาหาร ดีต่อสายตา",
+                ingredients: ["เห็ด", "แครอท", "หอมใหญ่"],
+                nutrition: {
+                    calories: 150,
+                    protein: 6,
+                    carbs: 20,
+                    fat: 5
+                },
+                instructions: [
+                    "เตรียมน้ำแกงเผ็ดเจ",
+                    "ใส่เห็ดหั่นชิ้น",
+                    "ใส่แครอทหั่นท่อน",
+                    "ปรุงรสด้วยซีอิ๊วขาว น้ำตาล"
+                ],
+                tags: ["เจ", "เบต้าแคโรทีน", "สายตา"]
+            },
+            {
+                id: 8,
+                title: "กุ้งผัดผักรวม",
+                cookTime: "12 นาที",
+                difficulty: "ง่าย",
+                servings: "2 คน",
+                type: "main",
+                description: "กุ้งสดผัดกับผักหลากสี อุดมไปด้วยโปรตีน วิตามิน และแร่ธาตุ ช่วยเสริมสร้างภูมิคุ้มกัน",
+                ingredients: ["กุ้ง", "ผัก", "กระเทียม"],
+                nutrition: {
+                    calories: 280,
+                    protein: 24,
+                    carbs: 12,
+                    fat: 8
+                },
+                instructions: [
+                    "ปอกกุ้งดึงเส้นดำออก",
+                    "ผัดกระเทียมให้หอม",
+                    "ใส่กุ้งผัดจนสุก",
+                    "ใส่ผักผัดให้เข้ากัน"
+                ],
+                tags: ["โปรตีน", "ภูมิคุ้มกัน", "กุ้ง"]
+            }
+        ];
+
+        // Initialize
+        allRecipes = sampleRecipes;
+
+        function toggleView(viewType) {
+            const container = document.getElementById('mainContainer');
+            const buttons = document.querySelectorAll('.toggle-btn');
+            
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            if (viewType === 'full') {
+                container.classList.add('full-width');
+                buttons[1].classList.add('active');
+            } else {
+                container.classList.remove('full-width');
+                buttons[0].classList.add('active');
+            }
+        }
+
+        function addIngredient() {
+            const input = document.getElementById('ingredientInput');
+            const ingredient = input.value.trim();
+            
+            if (ingredient && !ingredients.includes(ingredient)) {
+                ingredients.push(ingredient);
+                renderIngredients();
+                input.value = '';
+                updateGenerateButton();
+                showMessage(`เพิ่ม "${ingredient}" แล้ว`, 'success');
+            } else if (ingredients.includes(ingredient)) {
+                showMessage('วัตถุดิบนี้มีอยู่แล้ว', 'info');
+            }
+        }
+
+        function addQuickIngredient(ingredient) {
+            if (!ingredients.includes(ingredient)) {
+                ingredients.push(ingredient);
+                renderIngredients();
+                updateGenerateButton();
+                showMessage(`เพิ่ม "${ingredient}" แล้ว`, 'success');
+            } else {
+                showMessage('วัตถุดิบนี้มีอยู่แล้ว', 'info');
+            }
+        }
+
+        function removeIngredient(ingredient) {
+            ingredients = ingredients.filter(item => item !== ingredient);
+            renderIngredients();
+            updateGenerateButton();
+            showMessage(`ลบ "${ingredient}" แล้ว`, 'info');
+            
+            if (ingredients.length === 0) {
+                showEmptyState();
+            }
+        }
+
+        function clearAllIngredients() {
+            if (ingredients.length === 0) {
+                showMessage('ไม่มีวัตถุดิบให้ล้าง', 'info');
+                return;
+            }
+            
+            if (confirm('ต้องการล้างวัตถุดิบทั้งหมดหรือไม่?')) {
+                ingredients = [];
+                renderIngredients();
+                updateGenerateButton();
+                showEmptyState();
+                showMessage('ล้างวัตถุดิบทั้งหมดแล้ว', 'success');
+            }
+        }
+
+        function saveIngredientsList() {
+            if (ingredients.length === 0) {
+                showMessage('ไม่มีวัตถุดิบให้บันทึก', 'info');
+                return;
+            }
+            
+            const data = JSON.stringify(ingredients, null, 2);
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'ingredients-list.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showMessage('บันทึกรายการวัตถุดิบแล้ว', 'success');
+        }
+
+        function renderIngredients() {
+            const container = document.getElementById('ingredientsList');
+            container.innerHTML = '';
+            
+            if (ingredients.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; color: var(--text-muted); font-style: italic; padding: 20px;">
+                        <i class="fas fa-plus-circle" style="font-size: 2rem; margin-bottom: 10px; opacity: 0.5;"></i>
+                        <p>เพิ่มวัตถุดิบจากด้านบนหรือพิมพ์ชื่อวัตถุดิบที่ต้องการ</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            ingredients.forEach(ingredient => {
+                const tag = document.createElement('div');
+                tag.className = 'ingredient-tag';
+                tag.innerHTML = `
+                    <i class="fas fa-carrot"></i>
+                    ${ingredient}
+                    <button class="remove-btn" onclick="removeIngredient('${ingredient}')" title="ลบ ${ingredient}">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+                container.appendChild(tag);
+            });
+        }
+
+        function updateGenerateButton() {
+            const btn = document.getElementById('generateBtn');
+            btn.disabled = ingredients.length === 0;
+            
+            if (ingredients.length === 0) {
+                btn.innerHTML = '<i class="fas fa-magic"></i> แนะนำเมนูอาหาร';
+            } else {
+                btn.innerHTML = `<i class="fas fa-magic"></i> แนะนำเมนูอาหาร (${ingredients.length} วัตถุดิบ)`;
+            }
+        }
+
+        function handleEnterKey(event) {
+            if (event.key === 'Enter') {
+                addIngredient();
+            }
+        }
+
+        function generateRecipes() {
+            if (ingredients.length === 0) return;
+
+            const container = document.getElementById('recipesContainer');
+            
+            container.innerHTML = `
+                <div class="loading">
+                    <i class="fas fa-leaf"></i>
+                    กำลังค้นหาเมนูที่เหมาะสม...
+                </div>
+            `;
+
+            setTimeout(() => {
+                const matchedRecipes = findMatchingRecipes();
+                currentRecipes = matchedRecipes;
+                renderRecipes(matchedRecipes);
+                showMessage(`พบเมนูแนะนำ ${matchedRecipes.length} เมนู`, 'success');
+            }, 2500);
+        }
+
+        function findMatchingRecipes() {
+            return allRecipes.filter(recipe => {
+                return recipe.ingredients.some(ingredient => 
+                    ingredients.some(userIngredient => 
+                        ingredient.includes(userIngredient) || userIngredient.includes(ingredient)
+                    )
+                );
+            }).slice(0, 6);
+        }
+
+        function filterRecipes() {
+            const mealType = document.getElementById('mealTypeFilter').value;
+            const difficulty = document.getElementById('difficultyFilter').value;
+            const timeFilter = document.getElementById('timeFilter').value;
+            const sortBy = document.getElementById('sortFilter').value;
+            
+            let filtered = currentRecipes;
+            
+            // Filter by meal type
+            if (mealType !== 'all') {
+                filtered = filtered.filter(recipe => recipe.type === mealType);
+            }
+            
+            // Filter by difficulty
+            if (difficulty !== 'all') {
+                filtered = filtered.filter(recipe => recipe.difficulty === difficulty);
+            }
+            
+            // Filter by time
+            if (timeFilter !== 'all') {
+                filtered = filtered.filter(recipe => {
+                    const time = parseInt(recipe.cookTime);
+                    switch(timeFilter) {
+                        case 'quick': return time < 15;
+                        case 'medium': return time >= 15 && time <= 30;
+                        case 'slow': return time > 30;
+                        default: return true;
+                    }
+                });
+            }
+            
+            // Sort recipes
+            filtered.sort((a, b) => {
+                switch(sortBy) {
+                    case 'time':
+                        return parseInt(a.cookTime) - parseInt(b.cookTime);
+                    case 'calories':
+                        return a.nutrition.calories - b.nutrition.calories;
+                    case 'protein':
+                        return b.nutrition.protein - a.nutrition.protein;
+                    default:
+                        return 0;
+                }
+            });
+            
+            renderRecipes(filtered);
+        }
+
+        function renderRecipes(recipes) {
+            const container = document.getElementById('recipesContainer');
+            
+            if (recipes.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-search"></i>
+                        <p>ไม่พบเมนูที่ตรงกับเงื่อนไขที่คุณค้นหา</p>
+                        <p style="margin-top: 10px; font-size: 14px; color: var(--sage);">ลองปรับเปลี่ยนตัวกรองหรือเพิ่มวัตถุดิบอื่นๆ</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = '';
+            
+            recipes.forEach(recipe => {
+                const recipeCard = document.createElement('div');
+                recipeCard.className = 'recipe-card';
+                
+                const isFavorite = favoriteRecipes.includes(recipe.id);
+                
+                recipeCard.innerHTML = `
+                    <div class="recipe-title">
+                        <span>${recipe.title}</span>
+                        <div class="recipe-actions">
+                            <button class="recipe-action-btn favorite ${isFavorite ? 'active' : ''}" 
+                                    onclick="toggleFavorite(${recipe.id})" title="เพิ่มในรายการโปรด">
+                                <i class="fas fa-heart"></i>
+                            </button>
+                            <button class="recipe-action-btn" onclick="showRecipeDetail(${recipe.id})" title="ดูรายละเอียด">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="recipe-action-btn" onclick="shareRecipe(${recipe.id})" title="แชร์สูตร">
+                                <i class="fas fa-share"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="recipe-meta">
+                        <span><i class="fas fa-clock"></i> ${recipe.cookTime}</span>
+                        <span><i class="fas fa-signal"></i> ${recipe.difficulty}</span>
+                        <span><i class="fas fa-users"></i> ${recipe.servings}</span>
+                        <span><i class="fas fa-tags"></i> ${recipe.type}</span>
+                    </div>
+                    
+                    <div class="recipe-description">
+                        ${recipe.description}
+                    </div>
+                    
+                    <div class="recipe-tags">
+                        ${recipe.tags.map(tag => `<span class="tag">#${tag}</span>`).join(' ')}
+                    </div>
+                    
+                    <div class="recipe-nutrition">
+                        <div class="nutrition-item">
+                            <div class="nutrition-value">${recipe.nutrition.calories}</div>
+                            <div class="nutrition-label">แคลอรี่</div>
+                        </div>
+                        <div class="nutrition-item">
+                            <div class="nutrition-value">${recipe.nutrition.protein}g</div>
+                            <div class="nutrition-label">โปรตีน</div>
+                        </div>
+                        <div class="nutrition-item">
+                            <div class="nutrition-value">${recipe.nutrition.carbs}g</div>
+                            <div class="nutrition-label">คาร์บ</div>
+                        </div>
+                        <div class="nutrition-item">
+                            <div class="nutrition-value">${recipe.nutrition.fat}g</div>
+                            <div class="nutrition-label">ไขมัน</div>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(recipeCard);
+            });
+        }
+
+        function showEmptyState() {
+            const container = document.getElementById('recipesContainer');
+            container.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-utensils"></i>
+                    <p>เพิ่มวัตถุดิบของคุณแล้วกดปุ่ม "แนะนำเมนูอาหาร"</p>
+                    <p style="margin-top: 10px; font-size: 14px; color: var(--sage);">เพื่อค้นหาสูตรอาหารเพื่อสุขภาพที่เหมาะสมกับวัตถุดิบในบ้านคุณ</p>
+                </div>
+            `;
+        }
+
+        function toggleFavorite(recipeId) {
+            const index = favoriteRecipes.indexOf(recipeId);
+            if (index === -1) {
+                favoriteRecipes.push(recipeId);
+                showMessage('เพิ่มในรายการโปรดแล้ว', 'success');
+            } else {
+                favoriteRecipes.splice(index, 1);
+                showMessage('ลบจากรายการโปรดแล้ว', 'info');
+            }
+            
+            // Update button appearance
+            const buttons = document.querySelectorAll(`.favorite[onclick="toggleFavorite(${recipeId})"]`);
+            buttons.forEach(btn => {
+                btn.classList.toggle('active');
+            });
+        }
+
+        function showRecipeDetail(recipeId) {
+            const recipe = allRecipes.find(r => r.id === recipeId);
+            if (!recipe) return;
+            
+            const modal = document.getElementById('recipeModal');
+            const detailContainer = document.getElementById('recipeDetail');
+            
+            detailContainer.innerHTML = `
+                <h2 style="color: var(--text-primary); margin-bottom: 20px; display: flex; align-items: center; gap: 15px;">
+                    <i class="fas fa-utensils" style="color: var(--light-green);"></i>
+                    ${recipe.title}
+                </h2>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 20px; margin-bottom: 30px;">
+                    <div style="text-align: center; padding: 15px; background: var(--gradient-secondary); color: white; border-radius: 15px;">
+                        <i class="fas fa-clock" style="font-size: 1.5rem; margin-bottom: 8px;"></i>
+                        <div style="font-size: 18px; font-weight: 700;">${recipe.cookTime}</div>
+                        <div style="font-size: 12px; opacity: 0.9;">เวลาทำอาหาร</div>
+                    </div>
+                    <div style="text-align: center; padding: 15px; background: var(--gradient-accent); color: white; border-radius: 15px;">
+                        <i class="fas fa-signal" style="font-size: 1.5rem; margin-bottom: 8px;"></i>
+                        <div style="font-size: 18px; font-weight: 700;">${recipe.difficulty}</div>
+                        <div style="font-size: 12px; opacity: 0.9;">ระดับความยาก</div>
+                    </div>
+                    <div style="text-align: center; padding: 15px; background: var(--gradient-primary); color: white; border-radius: 15px;">
+                        <i class="fas fa-users" style="font-size: 1.5rem; margin-bottom: 8px;"></i>
+                        <div style="font-size: 18px; font-weight: 700;">${recipe.servings}</div>
+                        <div style="font-size: 12px; opacity: 0.9;">จำนวนที่กิน</div>
+                    </div>
+                </div>
+                
+                <div style="background: linear-gradient(135deg, rgba(232, 245, 232, 0.4), rgba(200, 230, 201, 0.2)); padding: 25px; border-radius: 20px; margin-bottom: 30px; border: 1px solid rgba(76, 175, 80, 0.15);">
+                    <h3 style="color: var(--text-secondary); margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-align-left"></i> รายละเอียด
+                    </h3>
+                    <p style="line-height: 1.8; color: var(--text-primary);">${recipe.description}</p>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 30px;">
+                    <div>
+                        <h3 style="color: var(--text-secondary); margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-list"></i> วัตถุดิบ
+                        </h3>
+                        <ul style="list-style: none; padding: 0;">
+                            ${recipe.ingredients.map(ingredient => 
+                                `<li style="padding: 12px 20px; margin-bottom: 8px; background: white; border-radius: 12px; border-left: 4px solid var(--light-green); box-shadow: 0 2px 8px rgba(46, 125, 50, 0.1); display: flex; align-items: center; gap: 12px;">
+                                    <i class="fas fa-carrot" style="color: var(--sage);"></i>
+                                    <span style="font-weight: 500; color: var(--text-primary);">${ingredient}</span>
+                                </li>`
+                            ).join('')}
+                        </ul>
+                    </div>
+                    
+                    <div>
+                        <h3 style="color: var(--text-secondary); margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-chart-pie"></i> คุณค่าทางโภชนาการ
+                        </h3>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div style="text-align: center; padding: 20px; background: linear-gradient(135deg, #FF8A65, #FFAB91); color: white; border-radius: 15px; box-shadow: 0 4px 15px rgba(255, 138, 101, 0.3);">
+                                <div style="font-size: 24px; font-weight: 700; margin-bottom: 5px;">${recipe.nutrition.calories}</div>
+                                <div style="font-size: 12px; opacity: 0.9;">แคลอรี่</div>
+                            </div>
+                            <div style="text-align: center; padding: 20px; background: linear-gradient(135deg, #BA68C8, #CE93D8); color: white; border-radius: 15px; box-shadow: 0 4px 15px rgba(186, 104, 200, 0.3);">
+                                <div style="font-size: 24px; font-weight: 700; margin-bottom: 5px;">${recipe.nutrition.protein}g</div>
+                                <div style="font-size: 12px; opacity: 0.9;">โปรตีน</div>
+                            </div>
+                            <div style="text-align: center; padding: 20px; background: var(--gradient-secondary); color: white; border-radius: 15px; box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);">
+                                <div style="font-size: 24px; font-weight: 700; margin-bottom: 5px;">${recipe.nutrition.carbs}g</div>
+                                <div style="font-size: 12px; opacity: 0.9;">คาร์บ</div>
+                            </div>
+                            <div style="text-align: center; padding: 20px; background: var(--gradient-accent); color: white; border-radius: 15px; box-shadow: 0 4px 15px rgba(38, 166, 154, 0.3);">
+                                <div style="font-size: 24px; font-weight: 700; margin-bottom: 5px;">${recipe.nutrition.fat}g</div>
+                                <div style="font-size: 12px; opacity: 0.9;">ไขมัน</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 style="color: var(--text-secondary); margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-list-ol"></i> วิธีทำ
+                    </h3>
+                    <ol style="padding-left: 0; list-style: none; counter-reset: step-counter;">
+                        ${recipe.instructions.map(step => 
+                            `<li style="counter-increment: step-counter; padding: 20px; margin-bottom: 15px; background: white; border-radius: 15px; box-shadow: 0 4px 20px rgba(46, 125, 50, 0.1); border-left: 6px solid var(--light-green); position: relative; padding-left: 80px;">
+                                <div style="position: absolute; left: 20px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; background: var(--gradient-secondary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px;">
+                                    <span style="counter-increment: none;">${step === recipe.instructions[0] ? '1' : step === recipe.instructions[1] ? '2' : step === recipe.instructions[2] ? '3' : '4'}</span>
+                                </div>
+                                <div style="line-height: 1.6; color: var(--text-primary); font-weight: 500;">${step}</div>
+                            </li>`
+                        ).join('')}
+                    </ol>
+                </div>
+                
+                <div style="margin-top: 30px; padding: 25px; background: linear-gradient(135deg, rgba(76, 175, 80, 0.1), rgba(139, 195, 74, 0.05)); border-radius: 20px; border: 2px solid rgba(76, 175, 80, 0.2);">
+                    <h4 style="color: var(--text-secondary); margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-tags"></i> แท็กอาหาร
+                    </h4>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        ${recipe.tags.map(tag => 
+                            `<span style="background: var(--gradient-secondary); color: white; padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; box-shadow: 0 2px 10px rgba(76, 175, 80, 0.3);">
+                                #${tag}
+                            </span>`
+                        ).join('')}
+                    </div>
+                </div>
+            `;
+            
+            modal.classList.add('show');
+        }
+
+        function closeModal() {
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => modal.classList.remove('show'));
+        }
+
+        function shareRecipe(recipeId) {
+            const recipe = allRecipes.find(r => r.id === recipeId);
+            if (!recipe) return;
+            
+            const shareText = `🍽️ ${recipe.title}\n⏰ เวลาทำ: ${recipe.cookTime}\n👥 สำหรับ: ${recipe.servings}\n📝 ${recipe.description}`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: recipe.title,
+                    text: shareText,
+                    url: window.location.href
+                });
+            } else {
+                // Fallback: copy to clipboard
+                navigator.clipboard.writeText(shareText).then(() => {
+                    showMessage('คัดลอกสูตรอาหารแล้ว', 'success');
+                });
+            }
+        }
+
+        function showFavorites() {
+            if (favoriteRecipes.length === 0) {
+                showMessage('ยังไม่มีเมนูในรายการโปรด', 'info');
+                return;
+            }
+            
+            const favorites = allRecipes.filter(recipe => favoriteRecipes.includes(recipe.id));
+            renderRecipes(favorites);
+            showMessage(`แสดงเมนูโปรด ${favorites.length} เมนู`, 'success');
+        }
+
+        function generateShoppingList() {
+            if (currentRecipes.length === 0) {
+                showMessage('ไม่มีเมนูอาหารให้สร้างรายการซื้อของ', 'info');
+                return;
+            }
+            
+            const allIngredients = [];
+            currentRecipes.forEach(recipe => {
+                recipe.ingredients.forEach(ingredient => {
+                    if (!allIngredients.includes(ingredient)) {
+                        allIngredients.push(ingredient);
+                    }
+                });
+            });
+            
+            const modal = document.getElementById('shoppingModal');
+            const listContainer = document.getElementById('shoppingList');
+            
+            listContainer.innerHTML = `
+                <p style="color: var(--text-secondary); margin-bottom: 20px; font-style: italic;">
+                    รายการวัตถุดิบที่ต้องซื้อจากเมนูที่แนะนำ (${currentRecipes.length} เมนู)
+                </p>
+                <div class="shopping-list">
+                    ${allIngredients.map(ingredient => `
+                        <div class="shopping-item">
+                            <div class="shopping-checkbox" onclick="toggleShoppingItem(this)"></div>
+                            <span style="font-weight: 500; color: var(--text-primary);">${ingredient}</span>
+                        </div>
+                    `).join('')}
+                </div>
+                <button style="width: 100%; margin-top: 20px; background: var(--gradient-secondary); color: white; border: none; padding: 15px; border-radius: 15px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;" onclick="exportShoppingList()">
+                    <i class="fas fa-download"></i> ส่งออกรายการซื้อของ
+                </button>
+            `;
+            
+            modal.classList.add('show');
+        }
+
+        function toggleShoppingItem(checkbox) {
+            checkbox.classList.toggle('checked');
+        }
+
+        function exportShoppingList() {
+            const items = document.querySelectorAll('.shopping-item span');
+            const shoppingList = Array.from(items).map(item => `• ${item.textContent}`).join('\n');
+            
+            const data = `รายการซื้อของ - Healthy Meal Planner\n${'='.repeat(40)}\n${shoppingList}`;
+            const blob = new Blob([data], { type: 'text/plain; charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'shopping-list.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showMessage('ส่งออกรายการซื้อของแล้ว', 'success');
+        }
+
+        function exportRecipes() {
+            if (currentRecipes.length === 0) {
+                showMessage('ไม่มีเมนูอาหารให้ส่งออก', 'info');
+                return;
+            }
+            
+            const data = JSON.stringify(currentRecipes, null, 2);
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'healthy-recipes.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showMessage(`ส่งออกสูตรอาหาร ${currentRecipes.length} เมนูแล้ว`, 'success');
+        }
+
+        function logout() {
+            if (confirm('ต้องการออกจากระบบหรือไม่?')) {
+                showMessage('กำลังออกจากระบบ...', 'info');
+                setTimeout(() => {
+                    // Simulate logout
+                    window.location.reload();
+                }, 1500);
+            }
+        }
+
+        function showMessage(message, type = 'info') {
+            // Remove existing notifications
+            const existing = document.querySelector('.notification');
+            if (existing) {
+                existing.remove();
+            }
+            
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            
+            const icons = {
+                success: 'fas fa-check-circle',
+                error: 'fas fa-exclamation-circle',
+                info: 'fas fa-info-circle'
+            };
+            
+            notification.innerHTML = `
+                <i class="${icons[type]}"></i>
+                <span>${message}</span>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideInRight 0.3s ease-out reverse';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Initialize the app
+        window.addEventListener('DOMContentLoaded', function() {
+            renderIngredients();
+            updateGenerateButton();
+            showMessage('ยินดีต้อนรับสู่ Healthy Meal Planner!', 'success');
+        });
+
+        // Click outside modal to close
+        window.addEventListener('click', function(event) {
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                if (event.target === modal) {
+                    closeModal();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
